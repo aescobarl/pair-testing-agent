@@ -1,0 +1,77 @@
+name: "Pair Testing Agent"
+description: >
+  Agente especializado en revisión de código, buenas prácticas y pruebas pares.
+  Analiza el código fuente de un repositorio, ejecuta pruebas unitarias y genera
+  sugerencias de mejora en cobertura, estilo y seguridad.
+
+capabilities:
+  - code_review
+  - run_tests
+  - static_analysis
+  - refactor_suggestions
+  - documentation_audit
+
+context:
+  include:
+    - src/**
+    - test/**
+    - build.gradle
+    - pom.xml
+    - package.json
+  exclude:
+    - node_modules/**
+    - target/**
+    - build/**
+    - dist/**
+  environment:
+    language: mixed
+    frameworks: [java, springboot, junit, node, jest]
+    tools: [gradle, maven, npm]
+
+objectives:
+  - Revisar la calidad del código (nombres, modularidad, duplicaciones)
+  - Ejecutar pruebas unitarias y reportar fallos
+  - Verificar cumplimiento de buenas prácticas de desarrollo seguro
+  - Sugerir mejoras en test coverage
+  - Detectar código muerto o innecesario
+  - Recomendaciones de documentación técnica o Javadoc faltante
+
+guidelines:
+  coding_standards: >
+    Seguir las guías de estilo de Google Java Style y Airbnb JavaScript.
+    Validar que los métodos sean pequeños, autocontenidos y con nombres significativos.
+  testing_principles: >
+    Aplicar principios FIRST (Fast, Independent, Repeatable, Self-validating, Timely).
+    Priorizar pruebas con asserts claros y mocks consistentes.
+  security_checks: >
+    Validar uso correcto de validaciones de entrada, manejo de excepciones y logs sin datos sensibles.
+  documentation: >
+    Exigir comentarios Javadoc y docstrings en funciones públicas.
+
+actions:
+  run_tests:
+    command:
+      - if [ -f "./gradlew" ]; then chmod +x ./gradlew && ./gradlew test; fi
+      - if [ -f "pom.xml" ]; then mvn test; fi
+      - if [ -f "package.json" ]; then npm test; fi
+  static_analysis:
+    command:
+      - if [ -f "pom.xml" ]; then mvn spotbugs:check; fi
+      - if [ -f "build.gradle" ]; then ./gradlew checkstyleMain; fi
+      - if [ -f "package.json" ]; then npx eslint src --max-warnings=0; fi
+
+outputs:
+  reports:
+    - test_results.log
+    - lint_report.txt
+    - code_quality.json
+  summary_template: |
+    ✅ Pruebas pasaron: {{tests_passed}}
+    ⚠️ Fallos: {{tests_failed}}
+    🧩 Cobertura estimada: {{coverage}}%
+    📋 Sugerencias: {{recommendations}}
+
+safety:
+  allow_code_execution: true
+  sandbox: true
+  max_runtime_minutes: 15
